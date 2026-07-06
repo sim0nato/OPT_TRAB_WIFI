@@ -1,0 +1,11 @@
+TRABALHO WIFI
+
+HENRIQUE EDUARDO SIMONATO
+2221101008
+
+LINK GITHUB
+https://github.com/sim0nato/OPT_TRAB_WIFI.git
+
+
+LINK DASHBOARD BLYNK
+https://blynk.cloud/dashboard/336949/global/devices/93234/organization/336949/devices/1044430/dashboard

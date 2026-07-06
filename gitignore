@@ -1,0 +1,21 @@
+# Credenciais privadas - NUNCA versionar esses arquivos
+secrets.h
+credentials.h
+config_private.h
+
+# Arduino IDE
+*.elf
+*.bin
+*.hex
+*.map
+build/
+.arduino15/
+
+# VSCode
+.vscode/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

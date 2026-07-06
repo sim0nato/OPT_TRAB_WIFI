@@ -1,8 +1,9 @@
-# Monitoramento de Temperatura usando BLE e ESP32
+# Monitoramento de Temperatura usando Wi-Fi e ESP32
 
-Sistema embarcado baseado em **ESP32** que atua como servidor **BLE (Bluetooth Low Energy)**, monitorando temperatura e umidade (sensor DHT22), exibindo informações em um display LCD local e controlando LEDs/LED RGB. Um aplicativo mobile atua como cliente BLE, exibindo os dados em tempo real (com gráficos históricos), controlando os atuadores e realizando o pareamento seguro com o dispositivo via *Passkey*.
+Sistema embarcado baseado em **ESP32** que opera como estação **Wi-Fi (modo STA)**, conectando-se à plataforma **Blynk IoT** para monitoramento remoto de temperatura e umidade (sensor DHT22), controle de LEDs/LED RGB e acompanhamento da qualidade do sinal. O display LCD local e os botões físicos funcionam de forma autônoma, independentemente da conexão com a nuvem.
 
 **Autor:** Henrique Eduardo Simonato — 2221101008
+**Plataforma escolhida:** Opção A — Blynk
 
 ---
 
@@ -10,46 +11,49 @@ Sistema embarcado baseado em **ESP32** que atua como servidor **BLE (Bluetooth L
 
 | Componente | Descrição | Local |
 |---|---|---|
-| Firmware ESP32 | Servidor BLE, leitura do DHT22, controle do LCD, LEDs e LED RGB | [`firmware/teste.ino`](firmware/teste.ino) |
-| Aplicativo Mobile | Cliente BLE (React Native) — conexão, monitoramento, controle e sinal | [`app/cod_app.js`](app/cod_app.js) |
-| Documentação completa | Diagramas de classes, fluxogramas, tabela GATT e instruções detalhadas | [`docs/DOCUMENTACAO_PROJETO.md`](docs/DOCUMENTACAO_PROJETO.md) |
+| Firmware ESP32 | Leitura do DHT22, controle do LCD, LEDs, RGB e comunicação Blynk | [`firmware/firmware_wifi_blynk.ino`](firmware/firmware_wifi_blynk.ino) |
+| Credenciais | SSID, senha Wi-Fi e Auth Token Blynk (não versionado) | `firmware/secrets.h` — ver `.gitignore` |
+| Documentação completa | Diagramas, tabela de datastreams e instruções | [`docs/DOCUMENTACAO_WIFI.md`](docs/DOCUMENTACAO_WIFI.md) |
 
 ## 🖥️ Simulação (Wokwi)
 
-🔗 [Ver projeto no Wokwi](https://wokwi.com/projects/465825704071605249)
+🔗 [Ver projeto no Wokwi](https://wokwi.com/projects/468736218316307457)
 
-## 📦 Download do aplicativo (.apk)
+## 📡 Datastreams Blynk (resumo)
 
-🔗 [Baixar última versão (Release v1.0)](../../releases/tag/v1.0)
+| Virtual Pin | Dado | Direção |
+|---|---|---|
+| V0 / V1 / V2 | Temperatura °C, °F e Umidade | ESP32 → Blynk |
+| V3 | RSSI Wi-Fi (dBm) | ESP32 → Blynk |
+| V4 / V5 | Estado LED 1 e LED 2 | Bidirecional |
+| V7 | Reset mín/máx | Blynk → ESP32 |
+| V9 | Temperatura (escala SW4) para gráfico | ESP32 → Blynk |
+| V10 / V11 / V12 | RGB — R, G, B (0–255) | Blynk → ESP32 |
+| V13 | Contador de atualizações por minuto | ESP32 → Blynk |
+| V14 | Status da conexão Wi-Fi (texto) | ESP32 → Blynk |
 
-## 📡 Arquitetura BLE (resumo)
+Detalhamento completo em [`docs/DOCUMENTACAO_WIFI.md`](docs/DOCUMENTACAO_WIFI.md#4-tabela-de-datastreams-blynk).
 
-| Serviço | Função |
-|---|---|
-| Monitoramento Ambiental | Temperatura/umidade atuais (Notify) e gráfico histórico (Read) |
-| Controle de Atuadores | LEDs simples (Read/Write/Notify) e LED RGB (Write Without Response) |
-| Indicadores de Conexão | RSSI (Read/Notify) e contador de notificações (Read) |
+## 🚀 Como compilar e executar
 
-Detalhamento completo das características, UUIDs e propriedades GATT: ver [documentação](docs/DOCUMENTACAO_PROJETO.md#4-tabela-gatt-serviços-e-características).
-
-## 🚀 Como compilar e instalar
-
-Instruções completas (firmware e app) disponíveis em [`docs/DOCUMENTACAO_PROJETO.md`](docs/DOCUMENTACAO_PROJETO.md#7-instruções-de-compilação-e-instalação).
+Instruções completas disponíveis em [`docs/DOCUMENTACAO_WIFI.md`](docs/DOCUMENTACAO_WIFI.md#5-instruções-de-configuração-e-execução).
 
 **Resumo rápido:**
-1. **Firmware:** abra `firmware/teste.ino` na Arduino IDE com suporte a ESP32, instale as bibliotecas `NimBLE-Arduino`, `LiquidCrystal_I2C` e `DHT sensor library`, e grave no ESP32.
-2. **App:** instale o `.apk` em um celular Android 10+, conceda permissões de Bluetooth e Localização, conecte ao dispositivo `HS-ESP32-BLE` e informe o passkey exibido no LCD.
+1. Crie um template no [Blynk Console](https://blynk.io) com os datastreams da tabela acima e copie o Auth Token.
+2. Crie o arquivo `firmware/secrets.h` com suas credenciais Wi-Fi e o Auth Token (não versionado).
+3. Instale as bibliotecas `Blynk`, `LiquidCrystal_I2C`, `DHT sensor library` e `Adafruit Unified Sensor` via Arduino IDE Library Manager.
+4. Abra `firmware/firmware_wifi_blynk.ino`, selecione a placa *ESP32 Dev Module* e carregue o firmware.
+5. Acesse o Web Dashboard ou app Blynk — o dispositivo aparecerá Online após a conexão.
 
 ## 📁 Estrutura do repositório
 
 ```
 .
 ├── firmware/
-│   └── teste.ino
-├── app/
-│   └── cod_app.js
+│   ├── firmware_wifi_blynk.ino
+│   └── secrets.h              ← não versionado (.gitignore)
 ├── docs/
-│   └── DOCUMENTACAO_PROJETO.md
+│   └── DOCUMENTACAO_WIFI.md
 └── README.md
 ```
 
